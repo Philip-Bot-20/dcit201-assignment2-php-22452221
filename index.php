@@ -1,61 +1,45 @@
 <?php
-// Name: Philip Botchway | Student ID: 22452221 | Question 1
+// Name: Philip Botchway | Student ID: 22452221 | Question 2
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/StudentRecord.php';
+require_once __DIR__ . '/FoodItem.php';
+require_once __DIR__ . '/ElectronicItem.php';
+require_once __DIR__ . '/SmartPhone.php';
 
-echo "QUESTION 1: ENCAPSULATION\n";
-echo "========================\n";
+echo "QUESTION 2: INHERITANCE\n";
+echo "=======================\n";
 
-try {
-    $record = new StudentRecord('22452221', '  Philip Botchway  ');
-    echo "Student: " . $record->getName() . PHP_EOL;
-    echo "Student ID: " . $record->studentId . PHP_EOL;
+$expiredFood = new FoodItem('Jasmine Rice 5kg', 120.00, 'F-D-001', '2025-12-01');
+$freshFood = new FoodItem('Milk 1L', 18.50, 'F-D-002', '2027-06-30');
+$television = new ElectronicItem('LED Television', 2500.00, 'E-L-010', 24);
+$phone = new SmartPhone('Smartphone X', 4200.00, 'E-P-021', 12, 256);
 
-    echo "\nAdding scores:\n";
-    var_export($record->addScore('DCIT 201', 85.5));
-    echo " - DCIT 201\n";
-    var_export($record->addScore('MATH 123', 76.0));
-    echo " - MATH 123\n";
-    var_export($record->addScore('DCIT 201', 90.0));
-    echo " - duplicate DCIT 201 (expected false)\n";
-    var_export($record->addScore('DCIT 202', 105.0));
-    echo " - score above 100 (expected false)\n";
-    var_export($record->addScore('dcit 203', 60.0));
-    echo " - badly formatted code (expected false)\n";
+echo $expiredFood->getSummary() . PHP_EOL;
+echo $freshFood->getSummary() . PHP_EOL;
+echo $television->getSummary() . PHP_EOL;
+echo $phone->getSummary() . PHP_EOL;
 
-    echo "\nCourse count: " . $record->getCourseCount() . PHP_EOL;
-    echo "Average: " . number_format($record->getAverage(), 2) . PHP_EOL;
-    echo "Grade for DCIT 201: " . $record->getGrade('DCIT 201') . PHP_EOL;
-    echo "Grade for MATH 123: " . $record->getGrade('MATH 123') . PHP_EOL;
-    echo "Grade for missing course: " . $record->getGrade('DCIT 299') . PHP_EOL;
+echo "\nExpiry checks (today: 2026-12-28):\n";
+echo 'Jasmine Rice expired? ' . ($expiredFood->isExpired('2026-12-28') ? 'Yes' : 'No') . PHP_EOL;
+echo 'Milk expired? ' . ($freshFood->isExpired('2026-12-28') ? 'Yes' : 'No') . PHP_EOL;
 
-    echo "\nPrivate scores are accessed through getScore():\n";
-    print_r($record->getScore());
+echo "\nApplying 10% discount to the smartphone:\n";
+$phone->applyDiscount(10);
+echo $phone->getSummary() . PHP_EOL;
 
-    echo "\nTesting an empty name:\n";
-    try {
-        $record->setName('   ');
-    } catch (InvalidArgumentException $exception) {
-        echo "Rejected: " . $exception->getMessage() . PHP_EOL;
-    }
+echo "\nInheritance checks:\n";
+echo 'SmartPhone is a Product? ' . ($phone instanceof Product ? 'Yes' : 'No') . PHP_EOL;
+echo 'SmartPhone direct parent class: ' . get_parent_class($phone) . PHP_EOL;
+echo 'SmartPhone is an ElectronicItem? ' . ($phone instanceof ElectronicItem ? 'Yes' : 'No') . PHP_EOL;
 
-    echo "\nTesting direct access to private scores:\n";
-    try {
-        /** @phpstan-ignore-next-line Deliberate access violation for the assignment test. */
-        $record->scores['DCIT 204'] = 99.0;
-    } catch (Error $error) {
-        echo "Rejected: private property cannot be accessed outside the class.\n";
-    }
-
-    echo "\nTesting change to readonly studentId:\n";
-    try {
-        /** @phpstan-ignore-next-line Deliberate readonly violation for the assignment test. */
-        $record->studentId = '12345678';
-    } catch (Error $error) {
-        echo "Rejected: readonly studentId cannot be changed after construction.\n";
-    }
-} catch (Throwable $exception) {
-    echo "Unexpected error: " . $exception->getMessage() . PHP_EOL;
-}
+/*
+ * The following attempted override is intentionally not executable because
+ * Product::getSku() is final:
+ *
+ * class InvalidFoodItem extends FoodItem {
+ *     public function getSku(): string { return 'NEW-SKU'; }
+ * }
+ *
+ * PHP reports: Fatal error: Cannot override final method Product::getSku()
+ */
